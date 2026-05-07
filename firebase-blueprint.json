@@ -1,0 +1,95 @@
+{
+  "entities": {
+    "Teacher": {
+      "title": "Teacher",
+      "description": "System user with teaching role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "lastLogin": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student record managed by a teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "avatar": { "type": "string" },
+        "age": { "type": "number" },
+        "gender": { "type": "string", "enum": ["Masculino", "Femenino", "Otro"] },
+        "averageGrade": { "type": "number" },
+        "connectionTime": { "type": "number" },
+        "lateAssignments": { "type": "number" },
+        "lastLogin": { "type": "string" },
+        "riskLevel": { "type": "string", "enum": ["low", "medium", "high"] },
+        "riskTrend": { "type": "string", "enum": ["up", "down", "stable"] },
+        "lastIntervention": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "gender", "riskLevel"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Academic tasks or exams recorded in the calendar.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["Parcial", "Taller", "Exposición", "Mapa Conceptual", "Mapa Mental", "Trabajo Escrito", "Examen"] },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "type", "date"]
+    },
+    "Observation": {
+      "title": "Observation",
+      "description": "Pedagogical or behavioral note for a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "content": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "teacherId": { "type": "string" }
+      },
+      "required": ["id", "content", "date"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance for a student.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "date": { "type": "string" },
+        "status": { "type": "string", "enum": ["present", "absent"] }
+      },
+      "required": ["id", "studentId", "date", "status"]
+    }
+  },
+  "firestore": {
+    "/teachers/{teacherId}": {
+      "schema": "Teacher",
+      "description": "Main profile for teachers."
+    },
+    "/teachers/{teacherId}/students/{studentId}": {
+      "schema": "Student",
+      "description": "Students belonging to a specific teacher."
+    },
+    "/teachers/{teacherId}/assignments/{assignmentId}": {
+      "schema": "Assignment",
+      "description": "Assignments recorded by a specific teacher."
+    },
+    "/teachers/{teacherId}/students/{studentId}/observations/{obsId}": {
+      "schema": "Observation",
+      "description": "Observations recorded for a student."
+    },
+    "/teachers/{teacherId}/attendance/{recordId}": {
+      "schema": "AttendanceRecord",
+      "description": "Historical attendance records."
+    }
+  }
+}

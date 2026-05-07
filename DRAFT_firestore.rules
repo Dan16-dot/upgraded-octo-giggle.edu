@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Phase 4: Validation Blueprints
+    function isValidTeacher(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.keys().size() <= 6 &&
+             data.uid is string && data.uid.size() <= 128 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.uid == request.auth.uid;
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'gender', 'riskLevel']) &&
+             data.keys().size() <= 15 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.gender in ['Masculino', 'Femenino', 'Otro'] &&
+             data.riskLevel in ['low', 'medium', 'high'];
+    }
+
+    function isValidAssignment(data) {
+      return data.keys().hasAll(['id', 'title', 'type', 'date']) &&
+             data.keys().size() <= 6 &&
+             data.id is string && data.id.size() <= 128 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.type in ['Parcial', 'Taller', 'Exposición', 'Mapa Conceptual', 'Mapa Mental', 'Trabajo Escrito', 'Examen'];
+    }
+
+    // Routes
+    match /teachers/{teacherId} {
+      allow get: if isOwner(teacherId);
+      allow create: if isOwner(teacherId) && isValidTeacher(incoming());
+      allow update: if isOwner(teacherId) && isValidTeacher(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'lastLogin'])
+      );
+
+      match /students/{studentId} {
+        allow list, get: if isOwner(teacherId);
+        allow create: if isOwner(teacherId) && isValidId(studentId) && isValidStudent(incoming());
+        allow update: if isOwner(teacherId) && isValidStudent(incoming()) && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'avatar', 'age', 'gender', 'averageGrade', 'connectionTime', 'lateAssignments', 'lastLogin', 'riskLevel', 'riskTrend', 'lastIntervention'])
+        );
+        allow delete: if isOwner(teacherId);
+      }
+
+      match /assignments/{assignmentId} {
+        allow list, get: if isOwner(teacherId);
+        allow create: if isOwner(teacherId) && isValidId(assignmentId) && isValidAssignment(incoming());
+        allow update: if isOwner(teacherId) && isValidAssignment(incoming()) && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'date'])
+        );
+        allow delete: if isOwner(teacherId);
+      }
+    }
+  }
+}

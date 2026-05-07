@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@1,400;1,700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Playfair Display", serif;
+  
+  --color-board-bg: var(--board-bg);
+  --color-board-ink: var(--board-ink);
+  --color-board-line: var(--board-line);
+  --color-board-card: var(--board-card);
+  --color-accent-bg: var(--accent-bg);
+  --color-accent-text: var(--accent-text);
+  --color-risk-high: #EF4444;
+  --color-risk-medium: #F59E0B;
+  --color-risk-low: #10B981;
+}
+
+:root {
+  --board-bg: #f8fafc;
+  --board-ink: #0f172a;
+  --board-line: rgba(15, 23, 42, 0.08);
+  --board-card: #ffffff;
+  --accent-bg: #0f172a;
+  --accent-text: #ffffff;
+}
+
+:root.dark {
+  --board-bg: #000000;
+  --board-ink: #f8fafc;
+  --board-line: rgba(241, 245, 249, 0.15);
+  --board-card: #0a0a0a;
+  --accent-bg: #ffffff;
+  --accent-text: #000000;
+}
+
+@layer base {
+  body {
+    @apply bg-board-bg text-board-ink font-sans antialiased transition-colors duration-300;
+  }
+}
